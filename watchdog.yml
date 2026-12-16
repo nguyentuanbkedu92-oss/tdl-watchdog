@@ -1,0 +1,58 @@
+name: TDL Watchdog
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Gửi tin Telegram thử kể cả khi hệ thống bình thường"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: tdl-watchdog
+  cancel-in-progress: true
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra website tĩnh và hệ WordPress
+        id: check
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          WATCHDOG_TEST_TELEGRAM: ${{ inputs.test_telegram }}
+        run: python3 watchdog.py
+      - name: Mở hoặc đóng issue cảnh báo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.check.outputs.status }}
+        run: |
+          title="🚨 TDL Watchdog đang phát hiện lỗi"
+          number=$(gh issue list --state open --search "in:title TDL Watchdog đang phát hiện lỗi" --json number --jq '.[0].number // empty')
+          if [ "$STATUS" = "alert" ]; then
+            if [ -z "$number" ]; then
+              gh issue create --title "$title" --body-file watchdog-report.md
+            else
+              gh issue comment "$number" --body-file watchdog-report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue comment "$number" --body-file watchdog-report.md
+            gh issue close "$number" --reason completed
+          fi
+      - name: Lưu báo cáo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watchdog-report
+          path: watchdog-report.md
+          retention-days: 14
