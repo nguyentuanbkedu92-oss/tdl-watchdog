@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
-    inputs:
-      test_telegram:
-        description: "Gửi tin Telegram thử kể cả khi hệ thống bình thường"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -26,11 +21,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Kiểm tra website tĩnh và hệ WordPress
         id: check
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
-          WATCHDOG_TEST_TELEGRAM: ${{ inputs.test_telegram }}
         run: python3 watchdog.py
       - name: Mở hoặc đóng issue cảnh báo
         env:
