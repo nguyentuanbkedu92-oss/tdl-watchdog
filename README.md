@@ -18,3 +18,4 @@ Vào **Settings → Secrets and variables → Actions → New repository secret*
 - `TELEGRAM_TOPIC_ID`: `37` cho topic Website tự động sheet, nếu dùng topic đó.
 
 Không ghi token vào code hoặc chat. Chạy thử: **Actions → TDL Watchdog → Run workflow**, bật `test_telegram` nếu muốn nhận tin thử.
+Telegram đã tắt 28/12/2026, chỉ báo cáo qua issue/log
