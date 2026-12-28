@@ -235,6 +235,7 @@ def check_kho_anh_workflow(now):
 
 
 def send_telegram(text):
+    return False
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
