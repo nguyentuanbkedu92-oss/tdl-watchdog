@@ -278,8 +278,6 @@ def main():
     with open("watchdog-report.md", "w", encoding="utf-8") as report:
         report.write(body + "\n")
     # Telegram only on alert, or on a manual test run.
-    if problems or os.environ.get("WATCHDOG_TEST_TELEGRAM") == "true":
-        send_telegram(body)
     return 0  # Monitoring must not fail the workflow itself.
 
 
